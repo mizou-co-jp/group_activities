@@ -8,7 +8,7 @@
 PRODUCT_NAME = group_activities_example
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = jp.co.mizou.groupActivitiesExample
+PRODUCT_BUNDLE_IDENTIFIER = jp.co.mizou.devmizou
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 jp.co.mizou. All rights reserved.
