@@ -8,6 +8,7 @@ enum GroupActivityType {
   generic,
   listenTogether,
   watchTogether,
+
   /// Needs an app built with Xcode 27 or later; older Xcode sends [generic].
   playTogether,
   workoutTogether,
