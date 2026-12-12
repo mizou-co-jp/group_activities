@@ -32,7 +32,8 @@ class GroupActivities {
   /// Session events. Broadcast: listen as many times as you like.
   ///
   /// When the first listener subscribes, the current eligibility and the
-  /// current session (if any) are sent.
+  /// current session (if any) are sent. Later listeners do not get them
+  /// again: call [isEligible] and [currentSession] to catch up.
   Stream<GroupActivitiesEvent> get events => _platform.events;
 
   /// Whether a conversation that can start SharePlay (a FaceTime call) is

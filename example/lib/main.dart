@@ -75,11 +75,19 @@ class _CounterPageState extends State<CounterPage> {
           });
         }
       case ParticipantsChanged(:final participants):
-        final joinedSomeone = participants.length > _participants.length;
+        final me = _session?.localParticipant;
+        // Only a device that was already in the session knows the count.
+        // The newcomer itself must not send, or its 0 would reset everyone.
+        final wasIn = me != null && _participants.contains(me);
+        final newcomers = [
+          for (final p in participants)
+            if (p != me && !_participants.contains(p)) p,
+        ];
         setState(() => _participants = participants);
         _add('participants: ${participants.length}');
-        // Bring newcomers up to date.
-        if (joinedSomeone) await _run(() => _shareplay.sendJson(_payload));
+        if (wasIn && newcomers.isNotEmpty) {
+          await _run(() => _shareplay.sendJson(_payload, to: newcomers));
+        }
       case ActivityChanged(:final activity):
         _add('activity: ${activity.title}');
       case MessageReceived(:final message):

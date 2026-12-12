@@ -56,8 +56,12 @@ public class GroupActivitiesPlugin: NSObject, FlutterPlugin, FlutterStreamHandle
   /// Replaces the current session with [session] and reports it.
   @MainActor
   private func adopt(_ session: GroupSession<FlutterGroupActivity>) {
-    if let old = current, old.session.id != session.id {
+    if let old = current {
+      // The same session again: keep the controller that already watches it.
+      if old.session.id == session.id { return }
+      // stop() removes the state subscription, so report the end ourselves.
       old.stop()
+      emit(["event": "state", "sessionId": old.sessionId, "state": "invalidated"])
       old.session.leave()
     }
     let controller = SessionController(session: session) { [weak self] event in
@@ -207,6 +211,12 @@ final class SessionController {
   }
 
   func start() {
+    // `$state` below drops its current value, so a session that ended before
+    // it was adopted would never be cleaned up.
+    if case .invalidated = session.state {
+      stateChanged(session.state)
+      return
+    }
     session.$state
       .dropFirst()
       .receive(on: DispatchQueue.main)
@@ -259,13 +269,16 @@ final class SessionController {
     }
     var to = Participants.all
     if let ids {
+      let me = session.localParticipant.id.uuidString
       var set = Set<Participant>()
-      for id in ids {
+      for id in ids where id != me {
         guard let p = session.activeParticipants.first(where: { $0.id.uuidString == id }) else {
           throw PluginError.unknownParticipant(id)
         }
         set.insert(p)
       }
+      // Only this device was addressed: nothing to send.
+      if set.isEmpty { return }
       to = .only(set)
     }
     do {
