@@ -1,0 +1,28 @@
+# Publishes to pub.dev when a tag like v0.1.0 is pushed.
+# Requires "Automated publishing" to be enabled on pub.dev
+# (Admin tab, GitHub Actions, repository mizou-co-jp/group_activities,
+# tag pattern v{{version}}).
+#
+# This is a Flutter plugin, so the reusable dart-lang workflow (Dart SDK only)
+# cannot resolve it. setup-dart configures the OIDC token for pub.dev, then
+# the Flutter SDK does the actual publish.
+name: Publish to pub.dev
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # Required for authentication using OIDC
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+      - run: flutter pub get
+      - run: dart pub publish --force

@@ -1,3 +1,18 @@
-## 0.0.1
+# Changelog
 
-* TODO: Describe initial release.
+## 0.1.0
+
+First release.
+
+- Start a SharePlay activity (`startActivity`) with title, subtitle, activity
+  type, a JSON context and a fallback URL; optional `prepareForActivation`.
+- Eligibility (`isEligible`, `EligibilityChanged`).
+- Sessions: join, leave, end, current session snapshot.
+- Participant list and its changes.
+- Messages through `GroupSessionMessenger`: bytes or JSON, reliable or
+  unreliable, to everyone or to selected participants.
+- Session end notification (`SessionStateChanged` with `invalidated` and the
+  reason).
+- iOS 26.0 and macOS 26.0 (shared Darwin source, Swift Package Manager and
+  CocoaPods).
+- Typed exceptions.
