@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'counter_tab.dart';
+import 'draw_tab.dart';
 import 'session.dart';
 
 void main() => runApp(const MaterialApp(home: HomePage()));
@@ -19,7 +20,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _session = SharePlaySession();
-  final int _tab = 0;
+  int _tab = 0;
 
   @override
   void dispose() {
@@ -86,7 +87,18 @@ class _HomePageState extends State<HomePage> {
           // IndexedStack keeps every tab alive so none misses a message.
           body: IndexedStack(
             index: _tab,
-            children: [CounterTab(session: s)],
+            children: [
+              CounterTab(session: s),
+              DrawTab(session: s),
+            ],
+          ),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _tab,
+            onDestinationSelected: (i) => setState(() => _tab = i),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.add), label: 'Counter'),
+              NavigationDestination(icon: Icon(Icons.brush), label: 'Draw'),
+            ],
           ),
         );
       },
