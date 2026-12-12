@@ -1,8 +1,9 @@
 # HANDOFF — group_activities
 
 Apple の GroupActivities（SharePlay）を Flutter から使う plugin。iOS 26.0 / macOS 26.0。
-issue: mizou-co-jp/tasks#444。GitHub: mizou-co-jp/group_activities（2026-12-12 に public 化。pub.dev に 0.1.0 を公開済み。発行元の mizou.co.jp への移し替えと自動公開の設定はまだ）。
-作業枝 `dev`、`main` は空のまま。fvm 3.47.1（`.fvmrc`）。版 0.1.0。**pub.dev へは未公開**。
+issue: mizou-co-jp/tasks#444。GitHub: mizou-co-jp/group_activities（2026-12-12 に public 化。pub.dev に 0.1.0 を公開済み。同日、発行元を mizou.co.jp に移し、GitHub Actions からの自動公開（タグ `v{{version}}`、push イベント）を有効にした）。
+次の版は pubspec の version を上げて `v<版>` タグを push すれば公開される。**0.1.0 は公開済みなので `v0.1.0` タグを push すると workflow は失敗する**。
+作業枝 `dev`（`main` は dev に追従）。fvm 3.47.1（`.fvmrc`）。版 0.1.0（pub.dev 公開済み）。
 
 ## 状態（2026-12-12）
 - 機能 4 つ（活動の開始 / 参加者の一覧と変化 / メッセージで状態を同期 / セッション終了の通知）と
