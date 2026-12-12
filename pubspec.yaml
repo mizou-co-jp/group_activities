@@ -1,0 +1,38 @@
+name: group_activities
+description: >-
+  Flutter bindings for Apple's GroupActivities (SharePlay) on iOS and macOS:
+  start an activity, track the session and its participants, and keep state
+  in sync with GroupSessionMessenger messages. Typed errors.
+version: 0.1.0
+repository: https://github.com/mizou-co-jp/group_activities
+issue_tracker: https://github.com/mizou-co-jp/group_activities/issues
+topics:
+  - shareplay
+  - facetime
+  - ios
+  - macos
+  - apple
+
+environment:
+  sdk: ^3.13.1
+  flutter: '>=3.38.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  plugin_platform_interface: ^2.1.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: GroupActivitiesPlugin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: GroupActivitiesPlugin
+        sharedDarwinSource: true
