@@ -59,7 +59,10 @@ struct FlutterGroupActivity: GroupActivity {
     switch name {
     case "listenTogether": return .listenTogether
     case "watchTogether": return .watchTogether
+    #if compiler(>=6.4)
+    // Only in the Xcode 27 SDKs; older Xcode falls back to .generic.
     case "playTogether": return .playTogether
+    #endif
     case "workoutTogether": return .workoutTogether
     case "shopTogether": return .shopTogether
     case "readTogether": return .readTogether
