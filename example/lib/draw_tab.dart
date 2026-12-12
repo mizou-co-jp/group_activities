@@ -61,10 +61,24 @@ class _DrawTabState extends State<DrawTab> {
     super.initState();
     _messages = _session.messages.listen(_onMessage);
     _newcomers = _session.newcomers.listen(_onNewcomers);
+    _session.addListener(_onSession);
+  }
+
+  /// A new or ended session starts from a blank sheet, so lines drawn alone
+  /// (owned by 'local') never mix with shared ones.
+  String? _sessionId;
+  void _onSession() {
+    final id = _session.session?.id;
+    if (id == _sessionId) return;
+    _sessionId = id;
+    _current = null;
+    _strokes.clear();
+    _changed();
   }
 
   @override
   void dispose() {
+    _session.removeListener(_onSession);
     _messages.cancel();
     _newcomers.cancel();
     super.dispose();
@@ -164,7 +178,9 @@ class _DrawTabState extends State<DrawTab> {
     final s = _current;
     if (s == null) return;
     _current = null;
-    _session.send({'t': Msg.strokeEnd, ...s.toJson()});
+    // Same thinning as the sync, so a long line stays under the size limit.
+    final sent = Stroke(s.id, s.owner, thin(s.points, maxPointsPerStroke));
+    _session.send({'t': Msg.strokeEnd, ...sent.toJson()});
   }
 
   void _clear() {

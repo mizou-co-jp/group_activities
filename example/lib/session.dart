@@ -35,6 +35,7 @@ class SharePlaySession extends ChangeNotifier {
   SharePlaySession() {
     _sub = _shareplay.events.listen(_onEvent);
     _shareplay.activityIdentifier().then((id) {
+      if (_disposed) return;
       identifier = id;
       notifyListeners();
     });
@@ -71,8 +72,11 @@ class SharePlaySession extends ChangeNotifier {
   /// This device's participant id, or `'local'` outside a session.
   String get me => session?.localParticipant ?? 'local';
 
+  bool _disposed = false;
+
   @override
   void dispose() {
+    _disposed = true;
     _sub.cancel();
     _messages.close();
     _newcomers.close();

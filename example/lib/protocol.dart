@@ -98,6 +98,9 @@ List<int> thin(List<int> points, int maxPoints) {
   return out;
 }
 
+/// The most points a line keeps when it is sent whole.
+const maxPointsPerStroke = 1500;
+
 /// Splits [strokes] into `sync` messages whose JSON stays under [maxBytes].
 ///
 /// SharePlay messages have a size limit, so a late joiner gets the picture
@@ -105,18 +108,14 @@ List<int> thin(List<int> points, int maxPoints) {
 List<Map<String, Object?>> syncChunks(
   Iterable<Stroke> strokes, {
   int maxBytes = 48 * 1024,
-  int maxPointsPerStroke = 1500,
+  int maxPoints = maxPointsPerStroke,
 }) {
   final chunks = <Map<String, Object?>>[];
   var current = <Map<String, Object?>>[];
   var size = 0;
   const overhead = 32; // {"t":"sync","strokes":[]}
   for (final s in strokes) {
-    final json = Stroke(
-      s.id,
-      s.owner,
-      thin(s.points, maxPointsPerStroke),
-    ).toJson();
+    final json = Stroke(s.id, s.owner, thin(s.points, maxPoints)).toJson();
     final bytes = jsonEncode(json).length + 1;
     if (current.isNotEmpty && size + bytes + overhead > maxBytes) {
       chunks.add({'t': Msg.sync, 'strokes': current});

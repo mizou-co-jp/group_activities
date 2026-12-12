@@ -16,11 +16,7 @@ void main() {
       for (var i = 0; i < 40; i++)
         Stroke('s$i', 'owner', [for (var k = 0; k < 4000; k++) k % 1000]),
     ];
-    final chunks = syncChunks(
-      strokes,
-      maxBytes: 20000,
-      maxPointsPerStroke: 500,
-    );
+    final chunks = syncChunks(strokes, maxBytes: 20000, maxPoints: 500);
     expect(chunks.length, greaterThan(1));
     final back = <Stroke>[];
     for (final c in chunks) {

@@ -31,6 +31,17 @@ class _RaceTabState extends State<RaceTab> {
   _Phase _phase = _Phase.idle;
   String? _round;
 
+  /// Rounds count up; when two people press Start at once both send the
+  /// same number and the smaller id wins, so everyone ends up in one round.
+  int _number = 0;
+
+  /// Who was in the session when the round began.
+  List<String> _players = const [];
+
+  /// Results that arrived before their round did (messages from different
+  /// senders can overtake each other).
+  final _early = <String, Map<String, int?>>{};
+
   /// Participant id to reaction time in ms; `null` is a false start.
   final _results = <String, int?>{};
 
@@ -53,22 +64,39 @@ class _RaceTabState extends State<RaceTab> {
     switch (m.type) {
       case Msg.race:
         final id = m.body['id'];
+        final number = m.body['n'];
         final delay = m.body['d'];
-        if (id is! String || delay is! int) return;
-        _begin(id, delay);
+        if (id is! String || number is! int || delay is! int) return;
+        final current = _round;
+        final loses =
+            current != null &&
+            (number < _number ||
+                (number == _number && id.compareTo(current) >= 0));
+        if (loses) return;
+        _begin(id, number, delay);
         _session.add('from ${short(m.from)}: race (${delay}ms)');
       case Msg.raceResult:
+        final id = m.body['id'];
         final ms = m.body['ms'];
-        if (m.body['id'] != _round || (ms != null && ms is! int)) return;
+        if (id is! String || (ms != null && ms is! int)) return;
+        if (id != _round) {
+          (_early[id] ??= {})[m.from] = ms as int?;
+          return;
+        }
         setState(() => _results[m.from] = ms as int?);
     }
   }
 
-  void _begin(String round, int delayMs) {
+  void _begin(String round, int number, int delayMs) {
     _timer?.cancel();
     setState(() {
       _round = round;
-      _results.clear();
+      _number = number;
+      _players = _session.participants;
+      _results
+        ..clear()
+        ..addAll(_early.remove(round) ?? const {});
+      _early.clear();
       _phase = _Phase.waiting;
     });
     _timer = Timer(Duration(milliseconds: delayMs), () {
@@ -81,9 +109,10 @@ class _RaceTabState extends State<RaceTab> {
 
   void _start() {
     final round = '${short(_session.me)}-${_random.nextInt(1 << 32)}';
+    final number = _number + 1;
     final delay = 1500 + _random.nextInt(2501);
-    _begin(round, delay);
-    _session.send({'t': Msg.race, 'id': round, 'd': delay});
+    _begin(round, number, delay);
+    _session.send({'t': Msg.race, 'id': round, 'n': number, 'd': delay});
   }
 
   void _tap() {
@@ -132,7 +161,13 @@ class _RaceTabState extends State<RaceTab> {
         ? ranking.first.key
         : null;
     final pending = _session.joined && _phase != _Phase.idle
-        ? _session.participants.where((p) => !_results.containsKey(p)).length
+        ? _players
+              .where(
+                (p) =>
+                    _session.participants.contains(p) &&
+                    !_results.containsKey(p),
+              )
+              .length
         : 0;
     final busy = _phase == _Phase.waiting || _phase == _Phase.go;
 
