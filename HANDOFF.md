@@ -1,7 +1,7 @@
 # HANDOFF — group_activities
 
 Apple の GroupActivities（SharePlay）を Flutter から使う plugin。iOS 26.0 / macOS 26.0。
-issue: mizou-co-jp/tasks#444。GitHub: mizou-co-jp/group_activities（private。公開は利用者に確認してから）。
+issue: mizou-co-jp/tasks#444。GitHub: mizou-co-jp/group_activities（2026-12-12 に public 化。pub.dev に 0.1.0 を公開済み。発行元の mizou.co.jp への移し替えと自動公開の設定はまだ）。
 作業枝 `dev`、`main` は空のまま。fvm 3.47.1（`.fvmrc`）。版 0.1.0。**pub.dev へは未公開**。
 
 ## 状態（2026-12-12）
