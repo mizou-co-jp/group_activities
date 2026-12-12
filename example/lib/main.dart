@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'counter_tab.dart';
 import 'draw_tab.dart';
+import 'protocol.dart';
+import 'race_tab.dart';
 import 'session.dart';
 
 void main() => runApp(const MaterialApp(home: HomePage()));
@@ -20,10 +24,21 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _session = SharePlaySession();
+  late final StreamSubscription<Incoming> _races;
   int _tab = 0;
 
   @override
+  void initState() {
+    super.initState();
+    // A race started elsewhere: bring everyone to the race tab.
+    _races = _session.messages.listen((m) {
+      if (m.type == Msg.race) setState(() => _tab = 2);
+    });
+  }
+
+  @override
   void dispose() {
+    _races.cancel();
     _session.dispose();
     super.dispose();
   }
@@ -90,6 +105,7 @@ class _HomePageState extends State<HomePage> {
             children: [
               CounterTab(session: s),
               DrawTab(session: s),
+              RaceTab(session: s),
             ],
           ),
           bottomNavigationBar: NavigationBar(
@@ -98,6 +114,7 @@ class _HomePageState extends State<HomePage> {
             destinations: const [
               NavigationDestination(icon: Icon(Icons.add), label: 'Counter'),
               NavigationDestination(icon: Icon(Icons.brush), label: 'Draw'),
+              NavigationDestination(icon: Icon(Icons.timer), label: 'Tap race'),
             ],
           ),
         );
