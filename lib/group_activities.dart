@@ -72,6 +72,14 @@ class GroupActivities {
   /// [reliable] chooses the reliable (ordered, retried) or the unreliable
   /// (fast, may drop) messenger. Requires a joined session
   /// ([NotJoinedException] otherwise).
+  ///
+  /// The sender never receives its own message: update local state yourself
+  /// when you send.
+  ///
+  /// SharePlay caps the size of one message, and the cap is not documented by
+  /// Apple. Keep each message small (the example app stays under 48 KB) and
+  /// split larger state into several messages. An oversized message fails
+  /// with [SendFailedException].
   Future<void> send(Uint8List data, {List<String>? to, bool reliable = true}) =>
       _platform.send(data, to: to, reliable: reliable);
 

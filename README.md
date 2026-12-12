@@ -123,6 +123,10 @@ await shareplay.send(bytes, to: [participantId], reliable: false);
 Sending needs a joined session. Bring newcomers up to date on
 `ParticipantsChanged`: the messenger does not replay past messages.
 
+- You do not receive your own messages. Update your local state when you send.
+- One message has a size cap that Apple does not document. Keep messages
+  small (the example app stays under 48 KB) and split large state into parts.
+
 ### Leave or end
 
 ```dart
