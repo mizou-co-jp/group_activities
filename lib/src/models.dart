@@ -5,17 +5,34 @@ import 'package:flutter/foundation.dart';
 /// `GroupActivityMetadata.ActivityType`: how the system describes the
 /// activity in FaceTime and the share sheet.
 enum GroupActivityType {
+  /// The generic activity type.
   generic,
+
+  /// The listen together activity type.
   listenTogether,
+
+  /// The watch together activity type.
   watchTogether,
 
   /// Needs an app built with Xcode 27 or later; older Xcode sends [generic].
   playTogether,
+
+  /// The workout together activity type.
   workoutTogether,
+
+  /// The shop together activity type.
   shopTogether,
+
+  /// The read together activity type.
   readTogether,
+
+  /// The explore together activity type.
   exploreTogether,
+
+  /// The learn together activity type.
   learnTogether,
+
+  /// The create together activity type.
   createTogether,
 }
 
@@ -27,6 +44,7 @@ enum GroupActivityType {
 /// [GroupSessionInfo.activity].
 @immutable
 class GroupActivity {
+  /// Creates a [GroupActivity].
   const GroupActivity({
     required this.id,
     required this.title,
@@ -104,6 +122,7 @@ enum ActivationPreference {
 /// Result of `GroupActivities.startActivity`.
 @immutable
 class StartActivityResult {
+  /// Creates a [StartActivityResult].
   const StartActivityResult({
     required this.preference,
     required this.activated,
@@ -116,6 +135,7 @@ class StartActivityResult {
   /// [ActivationPreference.activationDisabled], run the activity locally.
   final bool activated;
 
+  /// Creates a [StartActivityResult] from a platform channel map.
   factory StartActivityResult.fromMap(Map<Object?, Object?> map) =>
       StartActivityResult(
         preference: ActivationPreference.values.byName(map['result'] as String),
@@ -142,6 +162,7 @@ enum GroupSessionState {
 /// A snapshot of the current SharePlay session.
 @immutable
 class GroupSessionInfo {
+  /// Creates a [GroupSessionInfo].
   const GroupSessionInfo({
     required this.id,
     required this.state,
@@ -154,6 +175,7 @@ class GroupSessionInfo {
   /// `GroupSession.id`.
   final String id;
 
+  /// The state.
   final GroupSessionState state;
 
   /// Id of this device's participant.
@@ -169,6 +191,7 @@ class GroupSessionInfo {
   /// Whether this device started the session.
   final bool isLocallyInitiated;
 
+  /// Creates a [GroupSessionInfo] from a platform channel map.
   factory GroupSessionInfo.fromMap(Map<Object?, Object?> map) =>
       GroupSessionInfo(
         id: map['id'] as String,
@@ -189,14 +212,20 @@ class GroupSessionInfo {
 /// The native error carried by [SessionStateChanged.reason].
 @immutable
 class NativeError {
+  /// Creates a [NativeError].
   const NativeError({
     required this.domain,
     required this.code,
     required this.message,
   });
 
+  /// The domain.
   final String domain;
+
+  /// The code.
   final int code;
+
+  /// The message.
   final String message;
 
   @override
@@ -206,6 +235,7 @@ class NativeError {
 /// A message received through `GroupSessionMessenger`.
 @immutable
 class GroupMessage {
+  /// Creates a [GroupMessage].
   const GroupMessage({
     required this.sessionId,
     required this.from,
@@ -213,6 +243,7 @@ class GroupMessage {
     required this.reliable,
   });
 
+  /// The session id.
   final String sessionId;
 
   /// Id of the participant that sent it.
@@ -285,8 +316,10 @@ sealed class GroupActivitiesEvent {
 /// Whether a FaceTime call (or Messages conversation) that can start
 /// SharePlay is active. Sent when listening starts and on every change.
 final class EligibilityChanged extends GroupActivitiesEvent {
+  /// Creates a [EligibilityChanged].
   const EligibilityChanged(this.eligible);
 
+  /// The eligible.
   final bool eligible;
 }
 
@@ -294,21 +327,27 @@ final class EligibilityChanged extends GroupActivitiesEvent {
 /// that launched the app. It starts in [GroupSessionState.waiting]; call
 /// `join()` to take part.
 final class SessionReceived extends GroupActivitiesEvent {
+  /// Creates a [SessionReceived].
   const SessionReceived(this.session);
 
+  /// The session.
   final GroupSessionInfo session;
 }
 
 /// The session state changed. [GroupSessionState.invalidated] means the
 /// session ended (left, ended by someone, or the call finished).
 final class SessionStateChanged extends GroupActivitiesEvent {
+  /// Creates a [SessionStateChanged].
   const SessionStateChanged({
     required this.sessionId,
     required this.state,
     this.reason,
   });
 
+  /// The session id.
   final String sessionId;
+
+  /// The state.
   final GroupSessionState state;
 
   /// Why the session was invalidated, if it was.
@@ -317,26 +356,36 @@ final class SessionStateChanged extends GroupActivitiesEvent {
 
 /// Participants joined or left.
 final class ParticipantsChanged extends GroupActivitiesEvent {
+  /// Creates a [ParticipantsChanged].
   const ParticipantsChanged({
     required this.sessionId,
     required this.participants,
   });
 
+  /// The session id.
   final String sessionId;
+
+  /// The participants.
   final List<String> participants;
 }
 
 /// Someone replaced the session's activity.
 final class ActivityChanged extends GroupActivitiesEvent {
+  /// Creates a [ActivityChanged].
   const ActivityChanged({required this.sessionId, required this.activity});
 
+  /// The session id.
   final String sessionId;
+
+  /// The activity.
   final GroupActivity activity;
 }
 
 /// A message arrived from another participant.
 final class MessageReceived extends GroupActivitiesEvent {
+  /// Creates a [MessageReceived].
   const MessageReceived(this.message);
 
+  /// The message.
   final GroupMessage message;
 }

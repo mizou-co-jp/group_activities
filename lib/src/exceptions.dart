@@ -78,8 +78,10 @@ sealed class GroupActivitiesException implements Exception {
 
 /// There is no SharePlay session to join, leave, end or send to.
 final class NoSessionException extends GroupActivitiesException {
+  /// Creates a [NoSessionException].
   const NoSessionException(super.message);
 
+  /// Error code used on the platform channel.
   static const errorCode = 'noSession';
 
   @override
@@ -88,8 +90,10 @@ final class NoSessionException extends GroupActivitiesException {
 
 /// A message was sent before the local participant joined the session.
 final class NotJoinedException extends GroupActivitiesException {
+  /// Creates a [NotJoinedException].
   const NotJoinedException(super.message, {required this.state});
 
+  /// Error code used on the platform channel.
   static const errorCode = 'notJoined';
 
   /// The session state at the time (`waiting` or `invalidated`).
@@ -101,8 +105,10 @@ final class NotJoinedException extends GroupActivitiesException {
 
 /// A message was addressed to a participant that is not in the session.
 final class UnknownParticipantException extends GroupActivitiesException {
+  /// Creates a [UnknownParticipantException].
   const UnknownParticipantException(super.message, {required this.participant});
 
+  /// Error code used on the platform channel.
   static const errorCode = 'unknownParticipant';
 
   /// The participant id that was not found.
@@ -115,12 +121,14 @@ final class UnknownParticipantException extends GroupActivitiesException {
 /// `GroupActivity.activate()` threw, for example because the app lacks the
 /// Group Activities entitlement.
 final class ActivationFailedException extends GroupActivitiesException {
+  /// Creates a [ActivationFailedException].
   const ActivationFailedException(
     super.message, {
     this.nativeDomain,
     this.nativeCode,
   });
 
+  /// Error code used on the platform channel.
   static const errorCode = 'activationFailed';
 
   /// `NSError.domain` of the native error, if any.
@@ -135,12 +143,14 @@ final class ActivationFailedException extends GroupActivitiesException {
 
 /// `GroupSessionMessenger.send` failed.
 final class SendFailedException extends GroupActivitiesException {
+  /// Creates a [SendFailedException].
   const SendFailedException(
     super.message, {
     this.nativeDomain,
     this.nativeCode,
   });
 
+  /// Error code used on the platform channel.
   static const errorCode = 'sendFailed';
 
   /// `NSError.domain` of the native error, if any.
@@ -155,8 +165,10 @@ final class SendFailedException extends GroupActivitiesException {
 
 /// The plugin received arguments it could not read (a bug in the caller).
 final class InvalidArgumentsException extends GroupActivitiesException {
+  /// Creates a [InvalidArgumentsException].
   const InvalidArgumentsException(super.message);
 
+  /// Error code used on the platform channel.
   static const errorCode = 'badArguments';
 
   @override
@@ -165,12 +177,14 @@ final class InvalidArgumentsException extends GroupActivitiesException {
 
 /// Any other native failure.
 final class GroupActivitiesFailedException extends GroupActivitiesException {
+  /// Creates a [GroupActivitiesFailedException].
   const GroupActivitiesFailedException(
     super.message, {
     this.nativeDomain,
     this.nativeCode,
   });
 
+  /// Error code used on the platform channel.
   static const errorCode = 'failed';
 
   /// `NSError.domain` of the native error, if any.

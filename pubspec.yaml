@@ -1,9 +1,6 @@
 name: group_activities
-description: >-
-  Flutter bindings for Apple's GroupActivities (SharePlay) on iOS and macOS:
-  start an activity, track the session and its participants, and keep state
-  in sync with GroupSessionMessenger messages. Typed errors.
-version: 0.1.0
+description: Flutter bindings for Apple GroupActivities (SharePlay) on iOS and macOS, to start activities and sync state with GroupSessionMessenger.
+version: 0.1.1
 repository: https://github.com/mizou-co-jp/group_activities
 issue_tracker: https://github.com/mizou-co-jp/group_activities/issues
 topics:
