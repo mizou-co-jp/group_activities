@@ -2,31 +2,127 @@
 
 [![CI](https://github.com/mizou-co-jp/group_activities/actions/workflows/ci.yml/badge.svg)](https://github.com/mizou-co-jp/group_activities/actions/workflows/ci.yml)
 
-SharePlay for Flutter using Apple's **GroupActivities** framework
-(iOS 26+ and macOS 26+).
+Use Apple's SharePlay (GroupActivities) from Flutter: start a shared activity
+for the people in a FaceTime call and keep app state in sync between their
+devices with a few lines of Dart. iOS 26+ and macOS 26+.
 
-- Start an activity for the people in a FaceTime call
-- Join, leave or end the session
-- Participant list and its changes
-- Sync state with `GroupSessionMessenger` (bytes or JSON, reliable or
-  unreliable, to everyone or to selected participants)
-- Session end notification with the reason
-- Typed exceptions (`sealed class GroupActivitiesException`)
+What you can build with it:
 
-| Platform | Support |
-|---|---|
-| iOS 26.0+ | ✅ (Swift Package Manager and CocoaPods) |
-| macOS 26.0+ | ✅ (Swift Package Manager and CocoaPods) |
-| Android, web, Windows, Linux | ❌ |
+- Watch or listen together: start a `watchTogether` or `listenTogether`
+  activity and sync the play position yourself as small messages.
+- Play together: shared game or race state sent to everyone (the example app
+  has a tap race).
+- Create together: a shared counter or whiteboard (the example app has both).
 
-## Installation
+## How it works
 
-```sh
-flutter pub add group_activities
+```
+A (starts)                          B (in the same FaceTime call)
+  |  startActivity(...)  ---------->  system offers SharePlay
+  |                                   B accepts
+  |<-- SessionReceived (A and B) -->|
+  |  join()                           join()
+  |<---- sendJson / MessageReceived (both ways) ---->|
+  |  end() / leave()                 SessionStateChanged(invalidated)
 ```
 
-Set the deployment targets to iOS 26.0 / macOS 26.0. Then, for each Apple
-platform you ship:
+1. Subscribe to `events` early, on every device.
+2. A calls `startActivity` while a FaceTime call is active.
+3. The system asks the other participants; each one who accepts gets a
+   `SessionReceived` event (A gets one too).
+4. Every device calls `join()`, then sends state with `sendJson` or `send` and
+   receives it as `MessageReceived`.
+5. `end()` closes the session for everyone, `leave()` only for this device.
+
+## Platform support
+
+| | iOS | macOS |
+|---|---|---|
+| Minimum version | 26.0 | 26.0 |
+| Build systems | Swift Package Manager, CocoaPods | Swift Package Manager, CocoaPods |
+| Entitlement `com.apple.developer.group-session` | required | required |
+| Real device, signed with a team | required | required |
+| FaceTime call (or a Messages conversation where SharePlay is offered) | required | required |
+
+Android, web, Windows and Linux are not supported. The Simulator cannot test
+SharePlay end to end.
+
+## Quick start
+
+1. Add the package and set the deployment target to iOS 26.0 / macOS 26.0:
+
+   ```sh
+   flutter pub add group_activities
+   ```
+
+2. In Xcode, add the **Group Activities** capability (Signing &
+   Capabilities). It writes `com.apple.developer.group-session` = `true` to
+   the entitlements file. Set a team: ad-hoc signing fails.
+3. Add `NSSupportsGroupActivities` = `true` to `Info.plist`.
+4. Paste this (it needs a FaceTime call between two real devices to do
+   anything):
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:group_activities/group_activities.dart';
+
+void main() => runApp(const MaterialApp(home: Counter()));
+
+class Counter extends StatefulWidget {
+  const Counter({super.key});
+  @override
+  State<Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<Counter> {
+  static const shareplay = GroupActivities();
+  int count = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    shareplay.events.listen((event) async {
+      switch (event) {
+        case SessionReceived():
+          await shareplay.join();
+        case MessageReceived(:final message):
+          setState(() => count = (message.json as Map)['count'] as int);
+        default:
+      }
+    });
+  }
+
+  Future<void> _tap() async {
+    setState(() => count++);
+    try {
+      await shareplay.sendJson({'count': count});
+    } on GroupActivitiesException {
+      // not in a session yet
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(child: Text('$count')),
+        floatingActionButton: Row(mainAxisSize: MainAxisSize.min, children: [
+          FloatingActionButton(
+            onPressed: () => shareplay.startActivity(
+                const GroupActivity(id: 'counter', title: 'Counter')),
+            child: const Icon(Icons.group),
+          ),
+          const SizedBox(width: 12),
+          FloatingActionButton(onPressed: _tap, child: const Icon(Icons.add)),
+        ]),
+      );
+}
+```
+
+Start a FaceTime call, tap the group button on one device, accept on the
+other, then tap `+`: the number follows on both.
+
+## Setup details
+
+For each Apple platform you ship (iOS 26.0 / macOS 26.0 deployment target):
 
 1. Add the **Group Activities** capability (Xcode, Signing & Capabilities).
    It writes this to the entitlements file:
