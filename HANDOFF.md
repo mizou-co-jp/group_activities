@@ -92,3 +92,6 @@ issue: mizou-co-jp/tasks#444。GitHub: mizou-co-jp/group_activities（2026-12-12
 - `/code-review`（親が回す）。
 - 実機で iOS と macOS がつながるか（上の手順）。結果で Universal Purchase の要否が決まる。
 - 公開（GitHub を public にする・pub.dev）は利用者の判断待ち。
+
+## README の整備（2026-12-18、#472）
+冒頭に英語の説明と作れるもの 3 つ、How it works（矢印図と 5 段）、Platform support の表、Quick start（そのまま貼れる 約 50 行の共有カウンター。example 内に一時ファイルを作って `dart analyze` が通ることを確認して消した）を追加。画面写真は載せていない（SharePlay はシミュレータで動かないため）。`issue_tracker` は元から pubspec にあった。`pub publish --dry-run` は警告 0。版上げ・タグ・公開はしていない（次の公開時に README が pub.dev に載る）。
